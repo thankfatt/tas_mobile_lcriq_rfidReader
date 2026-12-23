@@ -22,7 +22,9 @@ Máy Android cần **Android 11+ (API 30)**, theo các app mẫu của Zebra.
    - **Reader cầm tay / sled** (RFD40, RFD8500, thiết bị Zebra có RFID gắn trong...): ghép Bluetooth (hoặc cắm sled) trước, app tự dò Serial, Bluetooth, USB.
    - **Reader mạng (IP)**: nhập IP reader cố định (dòng FX), chọn LLRP (5084) hoặc ZIOTC (443 + mật khẩu).
    - Nhập **IP/cổng/path** của ứng dụng nhận. Bấm *Gửi thử* để kiểm tra đường truyền.
-2. Màn hình chính: **Kết nối reader** rồi **Bắt đầu quét** (hoặc giữ cò trên reader cầm tay).
+2. Màn hình chính: **Kết nối reader**, sau đó chọn chế độ trong dropdown **Tài xế vào cổng** hoặc **Operator ID**, rồi bấm **Bắt đầu quét** (hoặc giữ cò trên reader cầm tay).
+   - Chế độ tài xế gửi đúng payload thẻ hiện có.
+   - Chế độ Operator thêm `"isOperator": "1"` vào payload.
 3. Thẻ đọc được hiện ở khung "Thẻ vừa đọc" và trong danh sách; tự gửi API nếu bật *Tự động gửi*. Dòng gửi lỗi bấm vào để gửi lại.
 
 ## 3. API app bên ngoài cần cung cấp
@@ -36,7 +38,8 @@ Máy Android cần **Android 11+ (API 30)**, theo các app mẫu của Zebra.
   "antenna": 1,
   "timestamp": "2026-12-19T10:00:00.000",
   "deviceId": "android-rfid-01",
-  "reader": "RFD4031-G10B700-US"
+  "reader": "RFD4031-G10B700-US",
+  "isOperator": "1"
 }
 ```
 

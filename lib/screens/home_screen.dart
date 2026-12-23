@@ -23,7 +23,9 @@ class HomeScreen extends StatelessWidget {
                 tooltip: 'Cài đặt',
                 icon: const Icon(Icons.settings),
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => SettingsScreen(controller: c)),
+                  MaterialPageRoute(
+                    builder: (_) => SettingsScreen(controller: c),
+                  ),
                 ),
               ),
             ],
@@ -43,20 +45,86 @@ class HomeScreen extends StatelessWidget {
                               ? null
                               : (connected ? c.disconnect : c.connect),
                           icon: Icon(connected ? Icons.link_off : Icons.link),
-                          label: Text(c.conn == ConnState.connecting
-                              ? 'Đang kết nối...'
-                              : (connected ? 'Ngắt kết nối' : 'Kết nối reader')),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: FilledButton.tonalIcon(
-                          onPressed: connected ? (c.scanning ? c.stopScan : c.startScan) : null,
-                          icon: Icon(c.scanning ? Icons.stop : Icons.sensors),
-                          label: Text(c.scanning ? 'Dừng quét' : 'Bắt đầu quét'),
+                          label: Text(
+                            c.conn == ConnState.connecting
+                                ? 'Đang kết nối...'
+                                : (connected
+                                      ? 'Ngắt kết nối'
+                                      : 'Kết nối với Reader'),
+                          ),
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 8),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final dropdown = DropdownButtonFormField<ScanMode>(
+                        initialValue: c.scanMode,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Chế độ quét',
+                          border: OutlineInputBorder(),
+                          isDense: true,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                        ),
+                        items: const [
+                          DropdownMenuItem(
+                            value: ScanMode.driver,
+                            child: Text(
+                              'Tài xế vào/ra cổng',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          DropdownMenuItem(
+                            value: ScanMode.operator,
+                            child: Text(
+                              'Nhà vận hành (Operator)',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                        onChanged: (mode) {
+                          if (mode != null) c.setScanMode(mode);
+                        },
+                      );
+
+                      final scanButton = FilledButton.tonalIcon(
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                        ),
+                        onPressed: connected
+                            ? (c.scanning ? c.stopScan : c.startScan)
+                            : null,
+                        icon: Icon(c.scanning ? Icons.stop : Icons.sensors),
+                        label: Text(
+                          c.scanning ? 'Dừng quét' : 'Bắt đầu quét',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      );
+
+                      if (constraints.maxWidth < 380) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            dropdown,
+                            const SizedBox(height: 8),
+                            scanButton,
+                          ],
+                        );
+                      }
+
+                      return Row(
+                        children: [
+                          Expanded(child: dropdown),
+                          const SizedBox(width: 8),
+                          Expanded(child: scanButton),
+                        ],
+                      );
+                    },
                   ),
                   if (c.settings.readerMode == 'handheld' && connected)
                     const Padding(
@@ -71,8 +139,13 @@ class HomeScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Text('Lượt đọc: ${c.totalReads}  •  Đã gửi: ${c.sentOk}  •  Lỗi: ${c.sentFail}',
-                          style: Theme.of(context).textTheme.bodySmall),
+                      Expanded(
+                        child: Text(
+                          'Lượt đọc: ${c.totalReads}  •  Đã gửi: ${c.sentOk}  •  Lỗi: ${c.sentFail}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                       const Spacer(),
                       TextButton.icon(
                         onPressed: c.reads.isEmpty ? null : c.clear,
@@ -121,21 +194,34 @@ class _StatusCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              Icon(Icons.circle, size: 12, color: color),
-              const SizedBox(width: 8),
-              Text(text, style: const TextStyle(fontWeight: FontWeight.bold)),
-              const Spacer(),
-              Text(c.settings.readerMode == 'handheld' ? 'Cầm tay/sled' : 'Reader mạng',
-                  style: Theme.of(context).textTheme.bodySmall),
-            ]),
-            if (c.connInfo.isNotEmpty) Text(c.connInfo, style: Theme.of(context).textTheme.bodySmall),
+            Row(
+              children: [
+                Icon(Icons.circle, size: 12, color: color),
+                const SizedBox(width: 8),
+                Text(text, style: const TextStyle(fontWeight: FontWeight.bold)),
+                const Spacer(),
+                Text(
+                  c.settings.readerMode == 'handheld'
+                      ? 'Cầm tay/sled'
+                      : 'Reader mạng',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+            if (c.connInfo.isNotEmpty)
+              Text(c.connInfo, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 4),
-            Text('API: ${c.settings.apiUrlPreview}', style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              'API: ${c.settings.apiUrlPreview}',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             if (c.error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text(c.error!, style: const TextStyle(color: Colors.red, fontSize: 12)),
+                child: Text(
+                  c.error!,
+                  style: const TextStyle(color: Colors.red, fontSize: 12),
+                ),
               ),
           ],
         ),
@@ -158,19 +244,29 @@ class _LastTagCard extends StatelessWidget {
         child: SizedBox(
           width: double.infinity,
           child: t == null
-              ? const Text('Chưa có thẻ nào. Bấm "Bắt đầu quét" rồi đưa thẻ lại gần reader.')
+              ? const Text(
+                  'Chưa có thẻ nào. Chọn chế độ quét rồi đưa thẻ lại gần reader.',
+                )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('THẺ VỪA ĐỌC', style: TextStyle(fontSize: 11, letterSpacing: 1.2)),
+                    const Text(
+                      'THẺ VỪA ĐỌC',
+                      style: TextStyle(fontSize: 11, letterSpacing: 1.2),
+                    ),
                     const SizedBox(height: 4),
                     SelectableText(
                       t.epc,
                       style: const TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'monospace',
+                      ),
                     ),
                     const SizedBox(height: 6),
-                    Text('RSSI ${t.rssi}  •  Anten ${t.antenna}  •  ${_time(t.lastSeen)}  •  x${t.count}'),
+                    Text(
+                      'RSSI ${t.rssi}  •  Anten ${t.antenna}  •  ${_time(t.lastSeen)}  •  x${t.count}',
+                    ),
                     const SizedBox(height: 6),
                     _StatusChip(tag: t),
                   ],
@@ -217,7 +313,9 @@ class _StatusChip extends StatelessWidget {
       children: [
         Icon(icon, size: 16, color: color),
         const SizedBox(width: 4),
-        Flexible(child: Text(label, style: TextStyle(color: color, fontSize: 12))),
+        Flexible(
+          child: Text(label, style: TextStyle(color: color, fontSize: 12)),
+        ),
       ],
     );
   }
@@ -235,13 +333,15 @@ class _TagList extends StatelessWidget {
     }
     return ListView.separated(
       itemCount: reads.length,
-      separatorBuilder: (_, __) => const Divider(height: 1),
+      separatorBuilder: (context, index) => const Divider(height: 1),
       itemBuilder: (context, i) {
         final t = reads[i];
         return ListTile(
           dense: true,
           title: Text(t.epc, style: const TextStyle(fontFamily: 'monospace')),
-          subtitle: Text('${_time(t.firstSeen)}  •  RSSI ${t.rssi}  •  A${t.antenna}  •  x${t.count}'),
+          subtitle: Text(
+            '${_time(t.firstSeen)}  •  RSSI ${t.rssi}  •  A${t.antenna}  •  x${t.count}',
+          ),
           trailing: _trailing(t),
           onTap: t.status == SendStatus.failed || t.status == SendStatus.pending
               ? () => controller.send(t)
@@ -256,7 +356,11 @@ class _TagList extends StatelessWidget {
       case SendStatus.sent:
         return const Icon(Icons.check_circle, color: Colors.green);
       case SendStatus.sending:
-        return const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2));
+        return const SizedBox(
+          width: 20,
+          height: 20,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        );
       case SendStatus.failed:
         return const Icon(Icons.refresh, color: Colors.red);
       case SendStatus.pending:
@@ -267,4 +371,5 @@ class _TagList extends StatelessWidget {
 
 String _two(int n) => n.toString().padLeft(2, '0');
 
-String _time(DateTime d) => '${_two(d.hour)}:${_two(d.minute)}:${_two(d.second)}';
+String _time(DateTime d) =>
+    '${_two(d.hour)}:${_two(d.minute)}:${_two(d.second)}';

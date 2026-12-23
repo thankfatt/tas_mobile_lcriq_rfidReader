@@ -12,6 +12,8 @@ import 'settings_store.dart';
 
 enum ConnState { disconnected, connecting, connected }
 
+enum ScanMode { driver, operator }
+
 /// Trạng thái toàn app: kết nối reader, danh sách thẻ, gửi API.
 class ScanController extends ChangeNotifier {
   final RfidService _rfid = RfidService();
@@ -23,6 +25,7 @@ class ScanController extends ChangeNotifier {
   String connInfo = '';
   String readerName = '';
   bool scanning = false;
+  ScanMode scanMode = ScanMode.driver;
   String? error;
 
   final List<TagRead> reads = [];
@@ -36,10 +39,13 @@ class ScanController extends ChangeNotifier {
 
   Future<void> init() async {
     settings = await _store.load();
-    _sub = _rfid.events.listen(_onEvent, onError: (Object e) {
-      error = e.toString();
-      notifyListeners();
-    });
+    _sub = _rfid.events.listen(
+      _onEvent,
+      onError: (Object e) {
+        error = e.toString();
+        notifyListeners();
+      },
+    );
     notifyListeners();
   }
 
@@ -132,6 +138,12 @@ class ScanController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setScanMode(ScanMode mode) {
+    if (scanMode == mode) return;
+    scanMode = mode;
+    notifyListeners();
+  }
+
   Future<void> stopScan() async {
     try {
       await _rfid.stopInventory();
@@ -174,9 +186,11 @@ class ScanController extends ChangeNotifier {
     final now = DateTime.now();
     final rssi = (ev['rssi'] as num?)?.toInt() ?? 0;
     final antenna = (ev['antenna'] as num?)?.toInt() ?? 0;
+    final isOperator = scanMode == ScanMode.operator;
+    final dedupeKey = '$epc:${isOperator ? 'operator' : 'driver'}';
     totalReads++;
 
-    final existing = _recent[epc];
+    final existing = _recent[dedupeKey];
     if (existing != null &&
         now.difference(existing.lastSeen).inSeconds < settings.dedupeSec) {
       // Thẻ vẫn đang nằm trong vùng đọc: chỉ cập nhật, không gửi lại.
@@ -188,12 +202,18 @@ class ScanController extends ChangeNotifier {
       return;
     }
 
-    final tag = TagRead(epc: epc, rssi: rssi, antenna: antenna, firstSeen: now);
-    _recent[epc] = tag;
+    final tag = TagRead(
+      epc: epc,
+      rssi: rssi,
+      antenna: antenna,
+      firstSeen: now,
+      isOperator: isOperator,
+    );
+    _recent[dedupeKey] = tag;
     reads.insert(0, tag);
     if (reads.length > 300) {
       final removed = reads.removeLast();
-      if (identical(_recent[removed.epc], removed)) _recent.remove(removed.epc);
+      _recent.removeWhere((_, value) => identical(value, removed));
     }
     last = tag;
     notifyListeners();

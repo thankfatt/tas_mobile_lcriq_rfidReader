@@ -8,6 +8,7 @@ class TagRead {
   final DateTime firstSeen;
   DateTime lastSeen;
   int count;
+  final bool isOperator;
   SendStatus status;
   String? message;
 
@@ -16,16 +17,21 @@ class TagRead {
     required this.rssi,
     required this.antenna,
     required this.firstSeen,
-  })  : lastSeen = firstSeen,
-        count = 1,
-        status = SendStatus.pending;
+    this.isOperator = false,
+  }) : lastSeen = firstSeen,
+       count = 1,
+       status = SendStatus.pending;
 
-  Map<String, dynamic> toPayload({required String deviceId, String? readerName}) => {
-        'epc': epc,
-        'rssi': rssi,
-        'antenna': antenna,
-        'timestamp': firstSeen.toIso8601String(),
-        'deviceId': deviceId,
-        if (readerName != null && readerName.isNotEmpty) 'reader': readerName,
-      };
+  Map<String, dynamic> toPayload({
+    required String deviceId,
+    String? readerName,
+  }) => {
+    'epc': epc,
+    'rssi': rssi,
+    'antenna': antenna,
+    'timestamp': firstSeen.toIso8601String(),
+    'deviceId': deviceId,
+    if (readerName != null && readerName.isNotEmpty) 'reader': readerName,
+    if (isOperator) 'isOperator': '1',
+  };
 }
