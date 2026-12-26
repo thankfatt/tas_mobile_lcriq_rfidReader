@@ -11,6 +11,10 @@ class TagRead {
   final bool isOperator;
   SendStatus status;
   String? message;
+  String? operatorName;
+  int? productId;
+  int? fieldValue;
+  dynamic presetValue;
 
   TagRead({
     required this.epc,
@@ -32,6 +36,6 @@ class TagRead {
     'timestamp': firstSeen.toIso8601String(),
     'deviceId': deviceId,
     if (readerName != null && readerName.isNotEmpty) 'reader': readerName,
-    if (isOperator) 'isOperator': '1',
+    'isOperator': isOperator,
   };
 }

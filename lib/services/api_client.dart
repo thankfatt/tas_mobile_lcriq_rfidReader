@@ -7,7 +7,8 @@ import '../models/app_settings.dart';
 class SendResult {
   final bool ok;
   final String message;
-  const SendResult(this.ok, this.message);
+  final Map<String, dynamic>? data;
+  const SendResult(this.ok, this.message, [this.data]);
 }
 
 /// Gửi dữ liệu thẻ tới ứng dụng bên ngoài: POST JSON.
@@ -35,7 +36,12 @@ class ApiClient {
           .post(uri, headers: headers, body: jsonEncode(payload))
           .timeout(Duration(seconds: s.timeoutSec));
       if (resp.statusCode >= 200 && resp.statusCode < 300) {
-        return SendResult(true, 'HTTP ${resp.statusCode}');
+        final decoded = jsonDecode(resp.body);
+        return SendResult(
+          true,
+          'HTTP ${resp.statusCode}',
+          decoded is Map<String, dynamic> ? decoded : null,
+        );
       }
       final body = resp.body.length > 120 ? resp.body.substring(0, 120) : resp.body;
       return SendResult(false, 'HTTP ${resp.statusCode} $body'.trim());

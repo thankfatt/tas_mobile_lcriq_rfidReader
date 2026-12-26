@@ -267,6 +267,21 @@ class _LastTagCard extends StatelessWidget {
                     Text(
                       'RSSI ${t.rssi}  •  Anten ${t.antenna}  •  ${_time(t.lastSeen)}  •  x${t.count}',
                     ),
+                    if (t.isOperator) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        t.operatorName == null
+                            ? 'Operator'
+                            : 'Operator: ${t.operatorName}',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      if (t.productId != null)
+                        Text(
+                          'Product: ${t.productId}  •  Field #0: ${t.fieldValue ?? t.productId! - 1}',
+                        ),
+                      if (t.presetValue != null)
+                        Text('Preset: ${t.presetValue}'),
+                    ],
                     const SizedBox(height: 6),
                     _StatusChip(tag: t),
                   ],

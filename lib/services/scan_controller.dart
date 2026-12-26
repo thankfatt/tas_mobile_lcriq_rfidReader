@@ -238,6 +238,25 @@ class ScanController extends ChangeNotifier {
     if (res.ok) {
       tag.status = SendStatus.sent;
       sentOk++;
+      final data = res.data;
+      if (data != null) {
+        final operator = data['operator'];
+        if (operator is Map && operator['full_name'] is String) {
+          tag.operatorName = operator['full_name'] as String;
+        }
+        final setup = data['setup'];
+        if (setup is Map) {
+          final product = setup['product_id'];
+          if (product is Map) {
+            tag.productId = (product['value'] as num?)?.toInt();
+            tag.fieldValue = (product['field_value'] as num?)?.toInt();
+          }
+          final preset = setup['preset'];
+          if (preset is Map) {
+            tag.presetValue = preset['value'] ?? preset['preset'];
+          }
+        }
+      }
     } else {
       tag.status = SendStatus.failed;
       sentFail++;
